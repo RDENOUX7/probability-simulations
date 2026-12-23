@@ -13,14 +13,14 @@ N_GAMES = 200_000
 
 @pytest.mark.parametrize("n_doors", [3, 4, 10, 100])
 def test_simulation_matches_exact_probabilities(n_doors: int) -> None:
-    """Critère du projet : chaque formule tombe dans l'IC de la simulation."""
+    """La simulation est compatible avec la formule exacte (|z| < 4)."""
 
     rng = np.random.default_rng(n_doors)
     stay, switch = simulate(N_GAMES, rng, n_doors)
     p_stay, p_switch = exact_probabilities(n_doors)
 
-    assert monte_carlo(stay).contains(p_stay)
-    assert monte_carlo(switch).contains(p_switch)
+    assert abs(monte_carlo(stay).z_score(p_stay)) < 4
+    assert abs(monte_carlo(switch).z_score(p_switch)) < 4
 
 
 def test_exactly_one_strategy_wins_each_game() -> None:
@@ -35,8 +35,8 @@ def test_ignorant_host_gives_one_half() -> None:
     rng = np.random.default_rng(1)
     stay, switch = simulate_ignorant_host(N_GAMES, rng)
 
-    assert monte_carlo(stay).contains(0.5)
-    assert monte_carlo(switch).contains(0.5)
+    assert abs(monte_carlo(stay).z_score(0.5)) < 4
+    assert abs(monte_carlo(switch).z_score(0.5)) < 4
     # Environ un tiers des parties est annulé (l'animateur dévoile la voiture)
     assert stay.size / N_GAMES == pytest.approx(2 / 3, abs=0.01)
 

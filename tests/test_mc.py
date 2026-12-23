@@ -96,3 +96,11 @@ def test_running_estimate_matches_direct_means(values: list[float]) -> None:
     expected = [np.mean(values[: k + 1]) for k in range(len(values))]
 
     np.testing.assert_allclose(means, expected, rtol=1e-9, atol=1e-6)
+
+
+def test_z_score() -> None:
+    result = monte_carlo(np.random.default_rng(5).normal(size=10_000))
+
+    assert result.z_score(result.estimate) == 0.0
+    assert result.z_score(result.ci_high) == pytest.approx(-1.959964, rel=1e-5)
+    assert abs(result.z_score(0.0)) < 4

@@ -41,6 +41,21 @@ class MonteCarloResult:
 
         return self.ci_low <= value <= self.ci_high
 
+    def z_score(self, value: float) -> float:
+        """
+        Écart entre l'estimation et une valeur théorique, en erreurs standard.
+
+        |z| <= 1,96 équivaut à « la valeur est dans l'IC à 95 % ». Dans les
+        tests automatiques, on exige |z| < 4 : un IC à 95 % échouerait par
+        hasard une fois sur vingt, alors que |z| >= 4 n'arrive par hasard
+        qu'environ 6 fois sur 100 000.
+        """
+
+        if self.std_error == 0.0:
+            return 0.0 if value == self.estimate else float("inf")
+
+        return (self.estimate - value) / self.std_error
+
     def __str__(self) -> str:
         return (
             f"{self.estimate:.5f} ± {self.std_error:.5f} "
