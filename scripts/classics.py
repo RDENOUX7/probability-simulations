@@ -93,7 +93,7 @@ def main() -> None:
     ax.annotate(
         "optimum : r / n = 1/e ≈ 0,368\net P ≈ 1/e",
         (1 / np.e, 1 / np.e),
-        xytext=(0.45, 0.22),
+        xytext=(0.12, 0.10),
         arrowprops={"arrowstyle": "->"},
     )
     ax.set(
